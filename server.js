@@ -1,27 +1,60 @@
-import express from "express";
-import cors from "cors";
-import pg from "pg";
+const express = require("express");
+const cors = require("cors");
+const { Pool } = require("pg");
+const bcrypt = require("bcryptjs");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
+app.use(express.json());
 
-const pool = new pg.Pool({
+const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: { rejectUnauthorized: false }
 });
 
-app.get("/api/elements", async (req, res) => {
+app.get("/", (req, res) => {
+  res.json({ ok: true, missatge: "Servidor actiu" });
+});
+
+app.post("/api/login", async (req, res) => {
+  const { name, password } = req.body || {};
+
+  if (!name || !password) {
+    return res.status(400).json({ error: "Falta el nom d'usuari o la contrasenya." });
+  }
+
   try {
-    const result = await pool.query("SELECT id, name FROM users ORDER BY id ASC");
-    res.json(result.rows);
+    const resultat = await pool.query(
+      "SELECT id, name, password_hash FROM users_pass WHERE name = $1 AND active = TRUE",
+      [name.trim()]
+    );
+
+    if (resultat.rows.length === 0) {
+      return res.status(401).json({ error: "Usuari o contrasenya incorrectes." });
+    }
+
+    const usuari = resultat.rows[0];
+    const contrasenyaCorrecta = await bcrypt.compare(password, usuari.password_hash);
+
+    if (!contrasenyaCorrecta) {
+      return res.status(401).json({ error: "Usuari o contrasenya incorrectes." });
+    }
+
+    res.json({
+      ok: true,
+      user: {
+        id: usuari.id,
+        name: usuari.name
+      }
+    });
   } catch (err) {
-    console.error("Error consultant Neon:", err);
-    res.status(500).json({ error: "No s'han pogut obtenir les dades" });
+    console.error("Error a /api/login:", err);
+    res.status(500).json({ error: "Error intern del servidor." });
   }
 });
 
-app.listen(port, () => {
-  console.log(`Servidor escoltant al port ${port}`);
+app.listen(PORT, () => {
+  console.log(`Servidor escoltant al port ${PORT}`);
 });
