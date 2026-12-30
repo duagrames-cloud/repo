@@ -59,6 +59,3 @@ app.post("/api/login", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Servidor escoltant al port ${PORT}`);
 });
-```[cite: 10]
-
-Recorda pujar aquest `server.js` al repositori del teu servidor perquè Render el torni a desplegar (i assegura't que a la pàgina estàtica el fitxer tingui el nom que serveix el lloc, habitualment `index.html`)[cite: 4, 5, 6].
