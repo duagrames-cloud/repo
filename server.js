@@ -27,7 +27,7 @@ app.post("/api/login", async (req, res) => {
 
   try {
     const resultat = await pool.query(
-      "SELECT id, name, password_hash FROM users_pass WHERE name = $1 AND active = TRUE",
+      "SELECT id, name, password_hash, role FROM users_pass WHERE name = $1 AND active = TRUE",
       [name.trim()]
     );
 
@@ -46,7 +46,8 @@ app.post("/api/login", async (req, res) => {
       ok: true,
       user: {
         id: usuari.id,
-        name: usuari.name
+        name: usuari.name,
+        role: usuari.role
       }
     });
   } catch (err) {
@@ -58,3 +59,6 @@ app.post("/api/login", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Servidor escoltant al port ${PORT}`);
 });
+```[cite: 10]
+
+Recorda pujar aquest `server.js` al repositori del teu servidor perquè Render el torni a desplegar (i assegura't que a la pàgina estàtica el fitxer tingui el nom que serveix el lloc, habitualment `index.html`)[cite: 4, 5, 6].
